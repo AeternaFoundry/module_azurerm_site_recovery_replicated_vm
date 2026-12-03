@@ -151,6 +151,14 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.site_recovery_replicated_vms : (
+        can(regex("^[-\\w._()]+$", v.resource_group_name))
+      )
+    ])
+    error_message = "[from resourcegroups.ValidateName: must match ^[-\\w._()]+$]"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.site_recovery_replicated_vms : (
         length(v.source_recovery_fabric_name) > 0
       )
     ])
@@ -207,6 +215,22 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.site_recovery_replicated_vms : (
+        v.managed_disk == null || alltrue([for item in v.managed_disk : (item.target_disk_type == null || (contains(["Premium_LRS", "PremiumV2_LRS", "Premium_ZRS", "Standard_LRS", "StandardSSD_LRS", "StandardSSD_ZRS", "UltraSSD_LRS"], item.target_disk_type)))])
+      )
+    ])
+    error_message = "must be one of: Premium_LRS, PremiumV2_LRS, Premium_ZRS, Standard_LRS, StandardSSD_LRS, StandardSSD_ZRS, UltraSSD_LRS"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.site_recovery_replicated_vms : (
+        v.managed_disk == null || alltrue([for item in v.managed_disk : (item.target_replica_disk_type == null || (contains(["Premium_LRS", "PremiumV2_LRS", "Premium_ZRS", "Standard_LRS", "StandardSSD_LRS", "StandardSSD_ZRS", "UltraSSD_LRS"], item.target_replica_disk_type)))])
+      )
+    ])
+    error_message = "must be one of: Premium_LRS, PremiumV2_LRS, Premium_ZRS, Standard_LRS, StandardSSD_LRS, StandardSSD_ZRS, UltraSSD_LRS"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.site_recovery_replicated_vms : (
         v.target_virtual_machine_size == null || (length(v.target_virtual_machine_size) > 0)
       )
     ])
@@ -252,6 +276,6 @@ EOT
     ])
     error_message = "must not be empty"
   }
-  # Note: 54 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 51 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
