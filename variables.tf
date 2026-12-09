@@ -50,6 +50,11 @@ Optional:
             - target_static_ip (optional)
             - target_subnet_name (optional)
         - source_network_interface_id (optional)
+    - timeouts (block):
+        - create (optional)
+        - delete (optional)
+        - read (optional)
+        - update (optional)
     - unmanaged_disk (block):
         - disk_uri (optional)
         - staging_storage_account_id (optional)
@@ -110,6 +115,12 @@ EOT
       })))
       source_network_interface_id = optional(string)
     })))
+    timeouts = optional(object({
+      create = optional(string)
+      delete = optional(string)
+      read   = optional(string)
+      update = optional(string)
+    }))
     unmanaged_disk = optional(list(object({
       disk_uri                   = optional(string)
       staging_storage_account_id = optional(string)

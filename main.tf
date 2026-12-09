@@ -75,6 +75,16 @@ resource "azurerm_site_recovery_replicated_vm" "site_recovery_replicated_vms" {
     }
   }
 
+  dynamic "timeouts" {
+    for_each = each.value.timeouts != null ? [each.value.timeouts] : []
+    content {
+      create = timeouts.value.create
+      delete = timeouts.value.delete
+      read   = timeouts.value.read
+      update = timeouts.value.update
+    }
+  }
+
   dynamic "unmanaged_disk" {
     for_each = each.value.unmanaged_disk != null ? each.value.unmanaged_disk : []
     content {
