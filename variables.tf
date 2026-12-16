@@ -72,16 +72,16 @@ EOT
     target_recovery_fabric_id                 = string
     target_recovery_protection_container_id   = string
     target_resource_group_id                  = string
-    target_virtual_machine_size               = optional(string)
-    target_virtual_machine_scale_set_id       = optional(string)
-    target_proximity_placement_group_id       = optional(string)
-    target_network_id                         = optional(string)
     multi_vm_group_name                       = optional(string)
-    target_capacity_reservation_group_id      = optional(string)
-    target_boot_diagnostic_storage_account_id = optional(string)
     target_availability_set_id                = optional(string)
-    target_zone                               = optional(string)
+    target_boot_diagnostic_storage_account_id = optional(string)
+    target_capacity_reservation_group_id      = optional(string)
     target_edge_zone                          = optional(string)
+    target_network_id                         = optional(string)
+    target_proximity_placement_group_id       = optional(string)
+    target_virtual_machine_scale_set_id       = optional(string)
+    target_virtual_machine_size               = optional(string)
+    target_zone                               = optional(string)
     test_network_id                           = optional(string)
     managed_disk = optional(list(object({
       disk_id                    = optional(string)
@@ -178,6 +178,30 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.site_recovery_replicated_vms : (
+        can(regex("^(/[^/]+/[^/]+)+$", v.source_vm_id))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.site_recovery_replicated_vms : (
+        can(regex("^(/[^/]+/[^/]+)+$", v.target_recovery_fabric_id))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.site_recovery_replicated_vms : (
+        can(regex("^(/[^/]+/[^/]+)+$", v.recovery_replication_policy_id))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.site_recovery_replicated_vms : (
         length(v.source_recovery_protection_container_name) > 0
       )
     ])
@@ -186,10 +210,50 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.site_recovery_replicated_vms : (
+        can(regex("^(/[^/]+/[^/]+)+$", v.target_recovery_protection_container_id))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.site_recovery_replicated_vms : (
+        can(regex("^(/[^/]+/[^/]+)+$", v.target_resource_group_id))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.site_recovery_replicated_vms : (
+        v.target_availability_set_id == null || (can(regex("^(/[^/]+/[^/]+)+$", v.target_availability_set_id)))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.site_recovery_replicated_vms : (
         v.target_zone == null || (length(v.target_zone) > 0)
       )
     ])
     error_message = "must not be empty"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.site_recovery_replicated_vms : (
+        v.target_network_id == null || (can(regex("^(/[^/]+/[^/]+)+$", v.target_network_id)))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.site_recovery_replicated_vms : (
+        v.test_network_id == null || (can(regex("^(/[^/]+/[^/]+)+$", v.test_network_id)))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
   }
   validation {
     condition = alltrue([
@@ -210,6 +274,22 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.site_recovery_replicated_vms : (
+        v.unmanaged_disk == null || alltrue([for item in v.unmanaged_disk : (item.staging_storage_account_id == null || (can(regex("^(/[^/]+/[^/]+)+$", item.staging_storage_account_id))))])
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.site_recovery_replicated_vms : (
+        v.unmanaged_disk == null || alltrue([for item in v.unmanaged_disk : (item.target_storage_account_id == null || (can(regex("^(/[^/]+/[^/]+)+$", item.target_storage_account_id))))])
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.site_recovery_replicated_vms : (
         v.multi_vm_group_name == null || (length(v.multi_vm_group_name) > 0)
       )
     ])
@@ -226,10 +306,26 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.site_recovery_replicated_vms : (
+        v.managed_disk == null || alltrue([for item in v.managed_disk : (item.staging_storage_account_id == null || (can(regex("^(/[^/]+/[^/]+)+$", item.staging_storage_account_id))))])
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.site_recovery_replicated_vms : (
+        v.managed_disk == null || alltrue([for item in v.managed_disk : (item.target_resource_group_id == null || (can(regex("^(/[^/]+/[^/]+)+$", item.target_resource_group_id))))])
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.site_recovery_replicated_vms : (
         v.managed_disk == null || alltrue([for item in v.managed_disk : (item.target_disk_type == null || (contains(["Premium_LRS", "PremiumV2_LRS", "Premium_ZRS", "Standard_LRS", "StandardSSD_LRS", "StandardSSD_ZRS", "UltraSSD_LRS"], item.target_disk_type)))])
       )
     ])
-    error_message = "must be one of: Premium_LRS, PremiumV2_LRS, Premium_ZRS, Standard_LRS, StandardSSD_LRS, StandardSSD_ZRS, UltraSSD_LRS"
+    error_message = "must be one of: \"Premium_LRS\", \"PremiumV2_LRS\", \"Premium_ZRS\", \"Standard_LRS\", \"StandardSSD_LRS\", \"StandardSSD_ZRS\", \"UltraSSD_LRS\""
   }
   validation {
     condition = alltrue([
@@ -237,7 +333,47 @@ EOT
         v.managed_disk == null || alltrue([for item in v.managed_disk : (item.target_replica_disk_type == null || (contains(["Premium_LRS", "PremiumV2_LRS", "Premium_ZRS", "Standard_LRS", "StandardSSD_LRS", "StandardSSD_ZRS", "UltraSSD_LRS"], item.target_replica_disk_type)))])
       )
     ])
-    error_message = "must be one of: Premium_LRS, PremiumV2_LRS, Premium_ZRS, Standard_LRS, StandardSSD_LRS, StandardSSD_ZRS, UltraSSD_LRS"
+    error_message = "must be one of: \"Premium_LRS\", \"PremiumV2_LRS\", \"Premium_ZRS\", \"Standard_LRS\", \"StandardSSD_LRS\", \"StandardSSD_ZRS\", \"UltraSSD_LRS\""
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.site_recovery_replicated_vms : (
+        v.managed_disk == null || alltrue([for item in v.managed_disk : (item.target_disk_encryption_set_id == null || (can(regex("^(/[^/]+/[^/]+)+$", item.target_disk_encryption_set_id))))])
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.site_recovery_replicated_vms : (
+        v.target_proximity_placement_group_id == null || (can(regex("^(/[^/]+/[^/]+)+$", v.target_proximity_placement_group_id)))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.site_recovery_replicated_vms : (
+        v.target_boot_diagnostic_storage_account_id == null || (can(regex("^(/[^/]+/[^/]+)+$", v.target_boot_diagnostic_storage_account_id)))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.site_recovery_replicated_vms : (
+        v.target_capacity_reservation_group_id == null || (can(regex("^(/[^/]+/[^/]+)+$", v.target_capacity_reservation_group_id)))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.site_recovery_replicated_vms : (
+        v.target_virtual_machine_scale_set_id == null || (can(regex("^(/[^/]+/[^/]+)+$", v.target_virtual_machine_scale_set_id)))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
   }
   validation {
     condition = alltrue([
@@ -246,6 +382,14 @@ EOT
       )
     ])
     error_message = "must not be empty"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.site_recovery_replicated_vms : (
+        v.network_interface == null || alltrue([for item in v.network_interface : (item.source_network_interface_id == null || (can(regex("^(/[^/]+/[^/]+)+$", item.source_network_interface_id))))])
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
   }
   validation {
     condition = alltrue([
@@ -287,6 +431,30 @@ EOT
     ])
     error_message = "must not be empty"
   }
-  # Note: 51 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  validation {
+    condition = alltrue([
+      for k, v in var.site_recovery_replicated_vms : (
+        v.network_interface == null || alltrue([for item in v.network_interface : (item.ip_configuration == null || alltrue([for item in item.ip_configuration : (item.failover_test_public_ip_address_id == null || (can(regex("^(/[^/]+/[^/]+)+$", item.failover_test_public_ip_address_id))))]))])
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.site_recovery_replicated_vms : (
+        v.network_interface == null || alltrue([for item in v.network_interface : (item.ip_configuration == null || alltrue([for item in item.ip_configuration : (item.recovery_load_balancer_backend_address_pool_ids == null || (alltrue([for x in item.recovery_load_balancer_backend_address_pool_ids : can(regex("^(/[^/]+/[^/]+)+$", x))])))]))])
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.site_recovery_replicated_vms : (
+        v.network_interface == null || alltrue([for item in v.network_interface : (item.ip_configuration == null || alltrue([for item in item.ip_configuration : (item.recovery_public_ip_address_id == null || (can(regex("^(/[^/]+/[^/]+)+$", item.recovery_public_ip_address_id))))]))])
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  # Note: 9 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
